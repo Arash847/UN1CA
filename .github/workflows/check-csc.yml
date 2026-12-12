@@ -1,0 +1,14 @@
+name: Check SM-S901B CSCs
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Query Samsung FOTA versions
+        run: |
+          for csc in EUX BTE AUT SEK SER INS XSG TUR THL KSA EGY ILO AFR BTU XEU DBT BRI ILO BOG XEF; do
+            ver=$(curl -4 -s -m 8 -A "Mozilla/5.0" "https://fota-cloud-dn.ospserver.net/firmware/$csc/SM-S901B/version.xml" | grep -oE '<latest[^>]*>[^<]+' | sed 's/.*>//')
+            printf "%-5s : %s\n" "$csc" "${ver:-N/A}"
+          done
