@@ -4,15 +4,8 @@ Date: Sun, 7 Sep 2025 13:32:10 +0200
 Subject: [PATCH] Add Adaptive color tone feature
 
 ---
- .../EyeComfortSolutionService.smali           | 531 ++++++++++--------
- .../MdnieScenarioControlService.smali         |   2 +-
- ...anagerService$ScreenWatchingReceiver.smali |  62 +-
- ...MdnieManagerService$SettingsObserver.smali | 184 +++++-
- .../display/SemMdnieManagerService.smali      | 446 ++++++++++++++-
- 5 files changed, 950 insertions(+), 275 deletions(-)
-
 diff --git a/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali b/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
-index 6e666701e..c05114da5 100644
+index 7aba301..43ef2e6 100644
 --- a/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
 +++ b/smali_classes2/com/samsung/android/displaysolution/EyeComfortSolutionService.smali
 @@ -66,6 +66,8 @@
@@ -854,7 +847,7 @@ index 6e666701e..c05114da5 100644
  .end method
  
 diff --git a/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali b/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
-index 3b2808baa..af9ab229a 100644
+index 479123f..4b29664 100644
 --- a/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
 +++ b/smali_classes2/com/samsung/android/displaysolution/MdnieScenarioControlService.smali
 @@ -2013,7 +2013,7 @@
@@ -867,7 +860,7 @@ index 3b2808baa..af9ab229a 100644
      invoke-static {v7, v1}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
  
 diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
-index b961d71d2..bdaa2a68c 100644
+index 13593b5..11c5831 100644
 --- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
 +++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver.smali
 @@ -59,6 +59,8 @@
@@ -970,7 +963,7 @@ index b961d71d2..bdaa2a68c 100644
      :goto_1
      iget-object p1, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService$ScreenWatchingReceiver;->this$0:Lcom/samsung/android/hardware/display/SemMdnieManagerService;
 diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
-index 71eff30d3..787961d67 100644
+index 86963a8..20a7d5f 100644
 --- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
 +++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService$SettingsObserver.smali
 @@ -103,7 +103,7 @@
@@ -1310,10 +1303,10 @@ index 71eff30d3..787961d67 100644
  
      invoke-static {p0}, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->-$$Nest$msetting_is_changed(Lcom/samsung/android/hardware/display/SemMdnieManagerService;)V
 diff --git a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
-index 5bdf8c673..92d367f9c 100644
+index 30d4997..95d1685 100644
 --- a/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
 +++ b/smali_classes2/com/samsung/android/hardware/display/SemMdnieManagerService.smali
-@@ -56,6 +56,8 @@
+@@ -58,6 +58,8 @@
  
  .field public mEnvironmentAdaptiveDisplayEnabled:Z
  
@@ -1322,7 +1315,7 @@ index 5bdf8c673..92d367f9c 100644
  .field public final mMdnieWhiteRGBSupported:Z
  
  .field public final mNaturalGammaScreenModeSupported:Z
-@@ -66,6 +68,8 @@
+@@ -68,6 +70,8 @@
  
  .field public final mNightDimSupported:Z
  
@@ -1331,7 +1324,7 @@ index 5bdf8c673..92d367f9c 100644
  .field public mNightMode:Z
  
  .field public mNightModeBlock:Z
-@@ -98,6 +102,8 @@
+@@ -100,6 +104,8 @@
  
  .field public mVividnessIndex:I
  
@@ -1340,7 +1333,7 @@ index 5bdf8c673..92d367f9c 100644
  .field public mWorkBlueFilter:Z
  
  
-@@ -243,6 +249,10 @@
+@@ -245,6 +251,10 @@
  
      invoke-static {v9, v2, v5, v3}, Landroid/provider/Settings$System;->getIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)I
  
@@ -1351,7 +1344,7 @@ index 5bdf8c673..92d367f9c 100644
      iget-object v2, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mContext:Landroid/content/Context;
  
      invoke-virtual {v2}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
-@@ -827,6 +837,8 @@
+@@ -831,6 +841,8 @@
  
      iput-boolean v2, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mEnvironmentAdaptiveDisplayEnabled:Z
  
@@ -1360,7 +1353,7 @@ index 5bdf8c673..92d367f9c 100644
      iput-boolean v2, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mUseAfterimageCompensationServiceConfig:Z
  
      iput-boolean v2, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mBlueLightFilterCustomAvailableTime:Z
-@@ -849,6 +861,14 @@
+@@ -853,6 +865,14 @@
  
      iput v2, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mNaturalModeVersion:I
  
@@ -1375,7 +1368,7 @@ index 5bdf8c673..92d367f9c 100644
      const/4 v7, -0x6
  
      const/16 v8, -0x14
-@@ -1137,6 +1157,8 @@
+@@ -1141,6 +1161,8 @@
  
      iput-boolean v4, v0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mMdnieWhiteRGBSupported:Z
  
@@ -1384,7 +1377,7 @@ index 5bdf8c673..92d367f9c 100644
      invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
  
      move-result-object v4
-@@ -1613,7 +1635,15 @@
+@@ -1617,7 +1639,15 @@
  
      invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
  
@@ -1401,7 +1394,7 @@ index 5bdf8c673..92d367f9c 100644
  
      invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
  
-@@ -1805,6 +1835,121 @@
+@@ -1809,6 +1839,121 @@
      return p0
  .end method
  
@@ -1520,10 +1513,10 @@ index 5bdf8c673..92d367f9c 100644
 +    return-void
 +.end method
 +
+ .method public static sysfsWrite_CB(ILjava/lang/String;[I)Z
+     .locals 4
  
- # virtual methods
- .method public final afpcDataApply()Z
-@@ -2725,14 +2870,150 @@
+@@ -2876,14 +3021,150 @@
  .end method
  
  .method public final setEadMode(II[I)V
@@ -1676,7 +1669,7 @@ index 5bdf8c673..92d367f9c 100644
      return-void
  .end method
  
-@@ -3742,28 +4023,167 @@
+@@ -3893,28 +4174,167 @@
  .end method
  
  .method public final setWhiteRGB(IIIIII)Z
@@ -1714,7 +1707,8 @@ index 5bdf8c673..92d367f9c 100644
 +    if-eqz v0, :cond_3
 +
 +    iget-boolean v0, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mEnvironmentAdaptiveDisplayEnabled:Z
-+
+ 
+-    invoke-static {p5, p6, v0, p1, p0}, Lcom/android/server/am/BroadcastController$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)Ljava/lang/String;
 +    if-eqz v0, :cond_3
 +
 +    iget-boolean v0, p0, Lcom/samsung/android/hardware/display/SemMdnieManagerService;->mSupportAPmDNIe:Z
@@ -1742,8 +1736,7 @@ index 5bdf8c673..92d367f9c 100644
 +    invoke-virtual/range {p0 .. p6}, Lcom/samsung/android/displayaiqe/DisplayAiqeManager;->setWhiteBalanceMode(IIIIII)Z
 +
 +    goto :goto_0
- 
--    invoke-static {p5, p6, v0, p1, p0}, Lcom/android/server/am/BroadcastController$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)Ljava/lang/String;
++
 +    :cond_0
 +    const-string p0, "/sys/class/mdnie/mdnie/whiteRGB"
 +
@@ -1837,23 +1830,20 @@ index 5bdf8c673..92d367f9c 100644
  
 -    const-string/jumbo p1, "SemMdnieManagerService"
 +    invoke-static {p3, p4, v4, v1, p0}, Lcom/android/server/ServiceKeeper$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)V
- 
--    invoke-static {p1, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
++
 +    invoke-static {p5, p6, v1, v2, p0}, Lcom/android/server/am/BroadcastController$$ExternalSyntheticOutline0;->m(IILjava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
 +    invoke-static {v3, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
  
+-    invoke-static {p1, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
 +    const/4 p0, 0x1
 +
 +    return p0
-+
+ 
 +    :cond_3
 +    :goto_0
      const/4 p0, 0x0
  
      return p0
--- 
-2.51.1
-
