@@ -4,4 +4,4 @@
 # SEC Floating Feature configuration file for Galaxy A33 5G (a33x)
 
 # Enable extra brightness feature
-SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS=TRUE
+# SEC_FLOATING_FEATURE_LCD_SUPPORT_EXTRA_BRIGHTNESS=TRUE
