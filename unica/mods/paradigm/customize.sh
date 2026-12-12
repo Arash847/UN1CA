@@ -74,6 +74,8 @@ if $TARGET_LCD_SUPPORT_MDNIE_HW; then
         "$MODPATH/ead/SettingsProvider.apk/0001-Add-Adaptive-color-tone-feature.patch"
     APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
         "$MODPATH/ead/SystemUI.apk/0001-Add-Adaptive-color-tone-toggle.patch"
+    APPLY_PATCH "system" "system/priv-app/EnvironmentAdaptiveDisplay/EnvironmentAdaptiveDisplay.apk" \
+        "$MODPATH/ead/EnvironmentAdaptiveDisplay.apk/0001-Fix-resource-IDs-mismatch.patch"
     LOG_STEP_OUT
 fi
 
