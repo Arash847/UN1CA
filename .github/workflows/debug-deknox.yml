@@ -1,0 +1,175 @@
+name: Debug deknox patches (temporary)
+on:
+  workflow_dispatch:
+
+jobs:
+  debug:
+    name: Extract source jars and test deknox patches
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          ref: sixteen
+          submodules: 'recursive'
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          sudo docker builder prune -a
+          df -h /
+
+      - name: Set up build environment
+        run: |
+          sudo apt update
+          DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
+            attr ccache clang curl ffmpeg jq libbrotli-dev libbz2-dev \
+            libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
+            libzstd-dev lld protobuf-compiler webp
+          sudo modprobe erofs f2fs || true
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p security
+          if [ ! -s security/unica_platform.pk8 ] || [ ! -s security/unica_platform.x509.pem ]; then
+            openssl req -x509 -newkey rsa:4096 -nodes \
+              -keyout /tmp/unica_platform.key \
+              -out security/unica_platform.x509.pem \
+              -days 10000 -subj "/CN=UN1CA/"
+            openssl pkcs8 -topk8 -outform DER \
+              -in /tmp/unica_platform.key \
+              -out security/unica_platform.pk8 -nocrypt
+            rm -f /tmp/unica_platform.key
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Generate build config
+        run: |
+          source ./buildenv.sh a33x
+          {
+            echo "DEBUG=$DEBUG"
+            echo "SRC_DIR=$SRC_DIR"
+            echo "OUT_DIR=$OUT_DIR"
+            echo "ODIN_DIR=$ODIN_DIR"
+            echo "FW_DIR=$FW_DIR"
+            echo "TOOLS_DIR=$TOOLS_DIR"
+            echo "APKTOOL_DIR=$APKTOOL_DIR"
+            echo "WORK_DIR=$WORK_DIR"
+            echo "TMP_DIR=$TMP_DIR"
+          } >> "$GITHUB_ENV"
+          sed -e "/Automatically/d" -e "s/\"//g" "$OUT_DIR/config.sh" >> "$GITHUB_ENV"
+          echo "$TOOLS_DIR/bin" >> "$GITHUB_PATH"
+
+      - name: Build dependencies
+        run: ./scripts/build_dependencies.sh
+
+      - name: Download source firmware only
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 60
+          max_attempts: 3
+          retry_on: error
+          command: ./scripts/download_fw.sh --ignore-target
+
+      - name: Extract source firmware only
+        run: ./scripts/extract_fw.sh --ignore-target
+
+      - name: Collect deknox-relevant jars/apks and test patches
+        run: |
+          set +e
+          SRC_FW="$FW_DIR/SM-S901B_EUX"
+          mkdir -p debug-out/jars debug-out/pristine debug-out/rejects
+          grep -E 'ro.build.(version.incremental|id|fingerprint)' \
+            "$SRC_FW/system/system/build.prop" > debug-out/build-prop.txt
+          cat "$SRC_FW/.extracted" > debug-out/extracted-version.txt 2>/dev/null
+          for f in \
+            system/system/framework/services.jar \
+            system/system/framework/framework.jar \
+            system/system/framework/knoxsdk.jar \
+            system/system/app/Traceur/Traceur.apk \
+            system/system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk \
+            system/system/priv-app/KnoxCore/KnoxCore.apk \
+            system/system/priv-app/ManagedProvisioning/ManagedProvisioning.apk \
+            system/system/priv-app/SecSettings/SecSettings.apk \
+            system/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk \
+            system_ext/priv-app/StorageManager/StorageManager.apk \
+            system_ext/priv-app/SystemUI/SystemUI.apk; do
+            if [ -f "$SRC_FW/$f" ]; then
+              mkdir -p "debug-out/jars/$(dirname "$f")"
+              cp -a "$SRC_FW/$f" "debug-out/jars/$f"
+              echo "collected $f"
+            else
+              echo "MISSING $f" | tee -a debug-out/missing.txt
+            fi
+          done
+
+          # Stage jars in WORK_DIR exactly like make_rom does, decode with
+          # the repo apktool, replicate deknox customize.sh preprocessing
+          # (.source normalization), then try the deknox patch sequence
+          # per jar with --reject so partial results are visible.
+          mkdir -p "$WORK_DIR/system/system/framework"
+          cp -a "$SRC_FW/system/system/framework/services.jar" \
+                "$SRC_FW/system/system/framework/framework.jar" \
+                "$SRC_FW/system/system/framework/knoxsdk.jar" \
+                "$WORK_DIR/system/system/framework/"
+
+          source ./buildenv.sh a33x
+          ./scripts/apktool.sh d system system/framework/services.jar
+          ./scripts/apktool.sh d system system/framework/framework.jar
+          ./scripts/apktool.sh d system system/framework/knoxsdk.jar
+
+          SVC="$APKTOOL_DIR/system/framework/services.jar"
+          FWK="$APKTOOL_DIR/system/framework/framework.jar"
+          KNX="$APKTOOL_DIR/system/framework/knoxsdk.jar"
+          cp -a "$SVC"/smali_classes2/com/android/server/pm/UserManagerService*.smali \
+            debug-out/pristine/ 2>/dev/null
+          ls "$SVC"/smali*/com/android/server/pm/UserManagerService*.smali \
+            > debug-out/pristine/listing.txt 2>&1
+
+          find "$SVC" -type f -name "*.smali" -print0 \
+            | xargs -0 -P "$(nproc)" sed -i 's/^\.source.*/.source "SourceFile"/g'
+          find "$FWK" -type f -name "*.smali" -print0 \
+            | xargs -0 -P "$(nproc)" sed -i 's/^\.source.*/.source "SourceFile"/g'
+
+          try_patch() {
+            local dir="$1" patch="$2" name="$3"
+            echo "=== $name : $patch" | tee -a debug-out/apply.log
+            git apply --directory="$dir" --verbose --unsafe-paths --reject \
+              "$patch" >> debug-out/apply.log 2>&1
+            echo "exit=$? $name" | tee -a debug-out/apply.log
+          }
+
+          D="$SRC_DIR/unica/mods/deknox"
+          try_patch "$FWK" "$D/sdp/framework.jar/0001-Nuke-Knox-SDP.patch" "sdp-framework"
+          try_patch "$SVC" "$D/sdp/services.jar/0001-Nuke-Knox-SDP.patch" "sdp-services"
+          try_patch "$FWK" "$D/ddar/framework.jar/0001-Nuke-Knox-DualDAR.patch" "ddar-framework"
+          try_patch "$FWK" "$D/ddar/framework.jar/0002-Nuke-MDF.patch" "mdf-framework"
+          try_patch "$KNX" "$D/ddar/knoxsdk.jar/0001-Nuke-Knox-DualDAR.patch" "ddar-knoxsdk"
+          try_patch "$SVC" "$D/ddar/services.jar/0001-Nuke-Knox-DualDAR.patch" "ddar-services"
+          try_patch "$SVC" "$D/hdm/services.jar/0001-Nuke-Knox-HDM.patch" "hdm-services"
+          try_patch "$SVC" "$D/knoxguard/services.jar/0001-Disable-KnoxGuard.patch" "knoxguard-services"
+          try_patch "$FWK" "$D/kmxai/framework.jar/0001-Nuke-Knox-Matrix-AI-Privacy.patch" "kmxai-framework"
+          try_patch "$SVC" "$D/blockchain/services.jar/0001-Nuke-BlockchainTZService.patch" "blockchain-services"
+          try_patch "$SVC" "$D/ese+blockchain/services.jar/0001-Nuke-BlockchainTZService.patch" "ese-blockchain-services"
+
+          find "$APKTOOL_DIR" -name "*.rej" | while read -r r; do
+            rel="${r#$APKTOOL_DIR/}"
+            mkdir -p "debug-out/rejects/$(dirname "$rel")"
+            cp -a "$r" "debug-out/rejects/$rel"
+          done
+          grep -E '^(===|exit=|error:)' debug-out/apply.log || true
+          du -sh debug-out
+          exit 0
+
+      - name: Upload debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deknox-debug
+          path: debug-out
+          retention-days: 3
