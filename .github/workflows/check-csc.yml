@@ -6,14 +6,40 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-      - name: Query Samsung FOTA versions via UN1CA helper
+      - name: Query Samsung FOTA versions
         run: |
-          export SRC_DIR="$PWD"
-          source "$SRC_DIR/scripts/utils/firmware_utils.sh"
+          # Inline equivalent of GET_LATEST_FIRMWARE() from
+          # scripts/utils/firmware_utils.sh. Sourcing that file wholesale
+          # pulls in build_utils.sh and its host dependencies
+          # (cwebp/ffmpeg/getfattr/protoc/...), which this lightweight
+          # job does not install, so keep the query self-contained.
+          get_latest_firmware() {
+            curl -s --retry 3 -m 10 -A "samsung $1 SyncML DM Client" \
+              "https://fota-cloud-dn.ospserver.net/firmware/$2/$1/version.xml" \
+              | perl -nE 'say $1 if /<latest[^>]*>(.*?)<\/latest>/'
+          }
+
+          {
+            echo "### SM-S901B latest firmware by CSC"
+            echo ""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          eux_ver=""
           for csc in EUX BTE AUT SEK SER INS XSG TUR THL KSA EGY ILO AFR BTU XEU DBT BRI BOG XEF; do
-            ver=$(GET_LATEST_FIRMWARE "SM-S901B" "$csc" 2>/dev/null || true)
-            printf "%-5s : %s\n" "$csc" "${ver:-N/A}"
+            ver=$(get_latest_firmware "SM-S901B" "$csc" 2>/dev/null || true)
+            printf "%-5s : %s\n" "$csc" "${ver:-N/A}" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$csc" = "EUX" ]; then
+              eux_ver="$ver"
+            fi
           done
+
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          # EUX is the CSC used by SOURCE_FIRMWARE (unica/configs/essi.sh);
+          # if it comes back empty the FOTA query itself is broken, so
+          # fail loudly instead of reporting a table of N/A.
+          if [ -z "$eux_ver" ]; then
+            echo "::error::EUX firmware query returned empty (FOTA unreachable or blocked)"
+            exit 1
+          fi
