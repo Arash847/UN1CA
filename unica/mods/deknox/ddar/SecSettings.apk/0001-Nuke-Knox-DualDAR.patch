@@ -11,7 +11,7 @@ isDarDualEncryptionEnabled forced false, DualDAR inner-auth block removed)
 instead of the donor register rewrite. Rest regenerated from GZK3 tree.
 ---
 diff --git a/smali/com/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment.smali b/smali/com/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment.smali
-index 6ac7c6d..dd4d6ff 100644
+index 6ac7c6d..a2aace0 100644
 --- a/smali/com/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment.smali
 +++ b/smali/com/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment.smali
 @@ -83,8 +83,6 @@
@@ -224,10 +224,10 @@ index 6ac7c6d..dd4d6ff 100644
      :cond_20
 -    iget v2, v1, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
 +    const-string v2, "android.intent.extra.USER_ID"
++
++    iget v3, v1, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
  
 -    invoke-virtual {v0, v10, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
-+    iget v3, v1, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
-+
 +    invoke-virtual {v0, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
  
      invoke-virtual {v1, v0}, Landroidx/fragment/app/Fragment;->startActivity(Landroid/content/Intent;)V
@@ -543,11 +543,11 @@ index 6ac7c6d..dd4d6ff 100644
      move-result v0
  
 -    if-eqz v0, :cond_3e
--
--    :cond_37
--    const/4 v0, -0x1
 +    if-eqz v0, :cond_3c
  
+-    :cond_37
+-    const/4 v0, -0x1
+-
 -    if-ne v2, v0, :cond_38
 +    :cond_35
 +    if-ne v2, v7, :cond_36
@@ -603,10 +603,10 @@ index 6ac7c6d..dd4d6ff 100644
      move-result v0
  
 -    if-nez v0, :cond_3e
--
--    const/4 v0, -0x1
 +    if-nez v0, :cond_3c
  
+-    const/4 v0, -0x1
+-
 -    if-ne v2, v0, :cond_3b
 +    if-ne v2, v7, :cond_39
  
@@ -804,19 +804,19 @@ index 6ac7c6d..dd4d6ff 100644
  
 -    iget v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
 +    invoke-direct {v2, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-+
-+    iget v8, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
  
 -    invoke-virtual {v10, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-+    invoke-virtual {v2, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++    iget v8, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
  
 -    invoke-virtual {v10, v13}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-+    invoke-virtual {v2, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
  
 -    invoke-virtual {v10, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
-+    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
++    invoke-virtual {v2, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
  
 -    invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
++
 +    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
  
      move-result-object v2
@@ -842,59 +842,80 @@ index 6ac7c6d..dd4d6ff 100644
 +    goto :goto_5
  
      :cond_a
+-    move/from16 v16, v2
 +    move-object/from16 v17, v10
-+
+ 
+-    instance-of v2, v3, Lcom/android/settings/password/ChooseLockGeneric$RecoveryActivity;
+-
+-    if-eqz v2, :cond_d
+-
+-    invoke-virtual {v5, v15}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
+-
+-    move-result-object v2
+-
+-    if-nez v2, :cond_b
+-
+-    const-string v2, "EXTRA_KEY_PASSWORD is null"
+-
+-    invoke-static {v6, v2}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 +    :goto_5
 +    move-object/from16 v2, v17
-+
+ 
+-    invoke-virtual {v0}, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->finish()V
 +    goto :goto_8
-+
-+    :cond_b
-     move/from16 v16, v2
  
-+    move-object/from16 v17, v10
-+
-     instance-of v2, v3, Lcom/android/settings/password/ChooseLockGeneric$RecoveryActivity;
- 
--    if-eqz v2, :cond_d
-+    if-eqz v2, :cond_e
- 
--    invoke-virtual {v5, v15}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
-+    move-object/from16 v2, v17
- 
--    move-result-object v2
-+    invoke-virtual {v5, v2}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
-+
-+    move-result-object v9
- 
--    if-nez v2, :cond_b
-+    if-nez v9, :cond_c
- 
--    const-string v2, "EXTRA_KEY_PASSWORD is null"
-+    const-string v9, "EXTRA_KEY_PASSWORD is null"
- 
--    invoke-static {v6, v2}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-+    invoke-static {v6, v9}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
- 
-     invoke-virtual {v0}, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->finish()V
- 
--    :cond_b
+     :cond_b
 -    const-string v2, "recover_password"
-+    :cond_c
-+    const-string v6, "recover_password"
++    move/from16 v16, v2
  
 -    const/4 v6, 0x0
-+    const/4 v8, 0x0
++    move-object/from16 v17, v10
  
 -    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    instance-of v2, v3, Lcom/android/settings/password/ChooseLockGeneric$RecoveryActivity;
  
 -    move-result v2
--
++    if-eqz v2, :cond_e
+ 
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mSetPrevious:Z
-+    move-result v6
++    move-object/from16 v2, v17
  
 -    invoke-virtual {v5, v15}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
++    invoke-virtual {v5, v2}, Landroid/content/Intent;->getParcelableExtra(Ljava/lang/String;)Landroid/os/Parcelable;
+ 
+-    move-result-object v2
++    move-result-object v9
+ 
+-    check-cast v2, Lcom/android/internal/widget/LockscreenCredential;
++    if-nez v9, :cond_c
+ 
+-    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
++    const-string v9, "EXTRA_KEY_PASSWORD is null"
+ 
+-    if-eqz v2, :cond_c
++    invoke-static {v6, v9}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
+ 
+-    move/from16 v2, v16
+-
+-    goto :goto_5
++    invoke-virtual {v0}, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->finish()V
+ 
+     :cond_c
+-    const/4 v2, 0x0
++    const-string v6, "recover_password"
+ 
+-    :goto_5
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
++    const/4 v8, 0x0
+ 
+-    goto :goto_7
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ 
+-    :cond_d
+-    if-eqz v4, :cond_f
++    move-result v6
+ 
+-    invoke-virtual {v4, v15}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
 +    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mSetPrevious:Z
  
 -    move-result-object v2
@@ -906,473 +927,457 @@ index 6ac7c6d..dd4d6ff 100644
 -    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
 +    check-cast v6, Lcom/android/internal/widget/LockscreenCredential;
  
--    if-eqz v2, :cond_c
+-    if-eqz v2, :cond_e
 +    iput-object v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
  
 -    move/from16 v2, v16
 +    if-eqz v6, :cond_d
- 
--    goto :goto_5
++
 +    move/from16 v6, v16
  
--    :cond_c
--    const/4 v2, 0x0
-+    goto :goto_6
- 
--    :goto_5
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
-+    :cond_d
-+    const/4 v6, 0x0
- 
--    goto :goto_7
-+    :goto_6
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
- 
--    :cond_d
--    if-eqz v4, :cond_f
-+    goto :goto_8
- 
--    invoke-virtual {v4, v15}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
-+    :cond_e
-+    move-object/from16 v2, v17
- 
--    move-result-object v2
-+    if-eqz v4, :cond_10
- 
--    check-cast v2, Lcom/android/internal/widget/LockscreenCredential;
-+    invoke-virtual {v4, v2}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
- 
--    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
-+    move-result-object v6
- 
--    if-eqz v2, :cond_e
-+    check-cast v6, Lcom/android/internal/widget/LockscreenCredential;
- 
--    move/from16 v2, v16
-+    iput-object v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
- 
--    goto :goto_6
-+    if-eqz v6, :cond_f
+     goto :goto_6
  
 -    :cond_e
 -    const/4 v2, 0x0
-+    move/from16 v6, v16
- 
--    :goto_6
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
-+    goto :goto_7
- 
-     :cond_f
++    :cond_d
 +    const/4 v6, 0x0
-+
-     :goto_7
--    const-string v2, "request_gk_pw_handle"
+ 
+     :goto_6
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
 +    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
  
+-    :cond_f
+-    :goto_7
+-    const-string v2, "request_gk_pw_handle"
++    goto :goto_8
+ 
 -    const/4 v6, 0x0
++    :cond_e
++    move-object/from16 v2, v17
+ 
+-    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    if-eqz v4, :cond_10
+ 
+-    move-result v2
++    invoke-virtual {v4, v2}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
+ 
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestGatekeeperPasswordHandle:Z
++    move-result-object v6
+ 
+-    const-string v2, "for_fingerprint"
++    check-cast v6, Lcom/android/internal/widget/LockscreenCredential;
+ 
+-    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    iput-object v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserPassword:Lcom/android/internal/widget/LockscreenCredential;
+ 
+-    move-result v2
++    if-eqz v6, :cond_f
+ 
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
++    move/from16 v6, v16
+ 
+-    const-string v2, "for_face"
++    goto :goto_7
+ 
+-    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    :cond_f
++    const/4 v6, 0x0
+ 
+-    move-result v2
++    :goto_7
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mPasswordConfirmed:Z
+ 
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
 +    :cond_10
 +    :goto_8
 +    const-string v6, "request_gk_pw_handle"
  
--    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+-    const-string v2, "for_biometrics"
 +    const/4 v8, 0x0
  
--    move-result v2
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
- 
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestGatekeeperPasswordHandle:Z
-+    move-result v6
- 
--    const-string v2, "for_fingerprint"
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestGatekeeperPasswordHandle:Z
- 
 -    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    const-string v6, "for_fingerprint"
- 
--    move-result v2
 +    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
+-    move-result v2
 +    move-result v6
- 
--    const-string v2, "for_face"
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
- 
--    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    const-string v6, "for_face"
- 
--    move-result v2
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
- 
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
-+    move-result v6
- 
--    const-string v2, "for_biometrics"
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
- 
--    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    const-string v6, "for_biometrics"
- 
--    move-result v2
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForBiometrics:Z
-+    move-result v6
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestGatekeeperPasswordHandle:Z
  
 -    if-nez v2, :cond_10
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForBiometrics:Z
++    const-string v6, "for_fingerprint"
  
 -    iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
-+    if-nez v6, :cond_11
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
 -    if-nez v2, :cond_10
-+    iget-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
++    move-result v6
  
 -    iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
-+    if-nez v6, :cond_11
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
  
 -    :cond_10
 -    const-string v2, "choose_lock_setup_screen_title"
-+    iget-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
++    const-string v6, "for_face"
  
 -    const/4 v6, -0x1
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ 
+-    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++    move-result v6
+ 
+-    move-result v2
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
+ 
+-    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mExtraLockScreenTitleResId:I
++    const-string v6, "for_biometrics"
+ 
+-    const-string v2, "choose_lock_setup_screen_description"
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ 
+-    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++    move-result v6
+ 
+-    const-string v2, "requested_min_complexity"
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForBiometrics:Z
+ 
+-    const/4 v9, 0x0
++    if-nez v6, :cond_11
+ 
+-    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
++    iget-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFingerprint:Z
+ 
+-    move-result v2
++    if-nez v6, :cond_11
+ 
+-    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestedMinComplexity:I
++    iget-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForFace:Z
+ 
+-    const-string v2, "device_password_requirement_only"
 +    :cond_11
 +    const-string v6, "choose_lock_setup_screen_title"
  
--    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+-    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
 +    const/4 v9, -0x1
  
 -    move-result v2
 +    invoke-virtual {v5, v6, v9}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
  
--    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mExtraLockScreenTitleResId:I
-+    move-result v6
- 
--    const-string v2, "choose_lock_setup_screen_description"
-+    iput v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mExtraLockScreenTitleResId:I
- 
--    invoke-virtual {v5, v2, v6}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
-+    const-string v6, "choose_lock_setup_screen_description"
- 
--    const-string v2, "requested_min_complexity"
-+    invoke-virtual {v5, v6, v9}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
- 
--    const/4 v9, 0x0
-+    const-string v6, "requested_min_complexity"
- 
--    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
-+    const/4 v8, 0x0
- 
--    move-result v2
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
- 
--    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestedMinComplexity:I
-+    move-result v6
- 
--    const-string v2, "device_password_requirement_only"
-+    iput v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestedMinComplexity:I
- 
--    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    const-string v6, "device_password_requirement_only"
- 
--    move-result v2
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
- 
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mOnlyEnforceDevicePasswordRequirement:Z
 +    move-result v6
  
 -    const-string v2, "is_calling_app_admin"
-+    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mOnlyEnforceDevicePasswordRequirement:Z
++    iput v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mExtraLockScreenTitleResId:I
  
 -    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    const-string v6, "is_calling_app_admin"
-+
-+    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    const-string v6, "choose_lock_setup_screen_description"
  
-     invoke-static {v3}, Landroid/os/UserManager;->get(Landroid/content/Context;)Landroid/os/UserManager;
+-    invoke-static {v3}, Landroid/os/UserManager;->get(Landroid/content/Context;)Landroid/os/UserManager;
++    invoke-virtual {v5, v6, v9}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
  
 -    if-eqz v4, :cond_11
-+    if-eqz v4, :cond_12
++    const-string v6, "requested_min_complexity"
  
 -    const-string v2, "unification_profile_credential"
-+    const-string v6, "unification_profile_credential"
++    const/4 v8, 0x0
  
 -    invoke-virtual {v4, v2}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
-+    invoke-virtual {v4, v6}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
  
 -    move-result-object v2
-+    move-result-object v6
++    move-result v6
  
 -    check-cast v2, Lcom/android/internal/widget/LockscreenCredential;
-+    check-cast v6, Lcom/android/internal/widget/LockscreenCredential;
++    iput v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mRequestedMinComplexity:I
  
 -    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileCredential:Lcom/android/internal/widget/LockscreenCredential;
-+    iput-object v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileCredential:Lcom/android/internal/widget/LockscreenCredential;
++    const-string v6, "device_password_requirement_only"
  
 -    const-string v2, "unification_profile_id"
-+    const-string v6, "unification_profile_id"
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
-     const/16 v9, -0x2710
+-    const/16 v9, -0x2710
++    move-result v6
  
 -    invoke-virtual {v4, v2, v9}, Landroid/os/Bundle;->getInt(Ljava/lang/String;I)I
-+    invoke-virtual {v4, v6, v9}, Landroid/os/Bundle;->getInt(Ljava/lang/String;I)I
++    iput-boolean v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mOnlyEnforceDevicePasswordRequirement:Z
  
 -    move-result v2
-+    move-result v4
++    const-string v6, "is_calling_app_admin"
  
 -    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileId:I
-+    iput v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileId:I
++    invoke-virtual {v5, v6, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
 -    :cond_11
 -    const-string v2, "fromSetupWizard"
-+    :cond_12
-+    const-string v4, "fromSetupWizard"
++    invoke-static {v3}, Landroid/os/UserManager;->get(Landroid/content/Context;)Landroid/os/UserManager;
  
 -    const/4 v9, 0x0
-+    const/4 v8, 0x0
++    if-eqz v4, :cond_12
  
 -    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
++    const-string v6, "unification_profile_credential"
  
 -    move-result v2
-+    move-result v4
++    invoke-virtual {v4, v6}, Landroid/os/Bundle;->getParcelable(Ljava/lang/String;)Landroid/os/Parcelable;
  
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromSetupWizard:Z
-+    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromSetupWizard:Z
++    move-result-object v6
  
 -    const-string v2, "forAppLockBackupKey"
-+    const-string v4, "forAppLockBackupKey"
++    check-cast v6, Lcom/android/internal/widget/LockscreenCredential;
  
 -    invoke-virtual {v5, v2}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
-+    invoke-virtual {v5, v4}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
++    iput-object v6, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileCredential:Lcom/android/internal/widget/LockscreenCredential;
  
 -    move-result-object v2
-+    move-result-object v4
++    const-string v6, "unification_profile_id"
  
 -    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mAppLockBackupKey:Ljava/lang/String;
-+    iput-object v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mAppLockBackupKey:Ljava/lang/String;
++    const/16 v9, -0x2710
  
 -    if-eqz v2, :cond_12
-+    if-eqz v4, :cond_13
++    invoke-virtual {v4, v6, v9}, Landroid/os/Bundle;->getInt(Ljava/lang/String;I)I
  
 -    move/from16 v2, v16
-+    move/from16 v4, v16
++    move-result v4
  
 -    goto :goto_8
++    iput v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUnificationProfileId:I
+ 
+     :cond_12
+-    move v2, v9
+-
+-    :goto_8
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForAppLockBackupKey:Z
+-
+-    const-string v2, "screen_lock_bio"
+-
+-    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+-
+-    move-result v2
+-
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioScreenLock:Z
+-
+-    const-string v2, "settings_bio"
+-
+-    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+-
+-    move-result v2
++    const-string v4, "fromSetupWizard"
+ 
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioSettings:Z
++    const/4 v8, 0x0
+ 
+-    invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getArguments()Landroid/os/Bundle;
++    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+ 
+-    move-result-object v2
++    move-result v4
+ 
+-    const-string v4, "fromScreenLock"
++    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromSetupWizard:Z
+ 
+-    if-eqz v2, :cond_15
++    const-string v4, "forAppLockBackupKey"
+ 
+-    const-string v9, ":settings:fragment_args_key"
++    invoke-virtual {v5, v4}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+ 
+-    invoke-virtual {v2, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
++    move-result-object v4
+ 
+-    move-result-object v9
++    iput-object v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mAppLockBackupKey:Ljava/lang/String;
+ 
+-    invoke-virtual {v2, v4}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
++    if-eqz v4, :cond_13
+ 
+-    move-result v10
++    move/from16 v4, v16
+ 
+-    if-nez v10, :cond_14
 +    goto :goto_9
  
--    :cond_12
--    move v2, v9
+-    if-eqz v9, :cond_13
 +    :cond_13
 +    move v4, v8
  
--    :goto_8
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForAppLockBackupKey:Z
+-    invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
 +    :goto_9
 +    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mForAppLockBackupKey:Z
  
--    const-string v2, "screen_lock_bio"
+-    move-result v9
 +    const-string v4, "screen_lock_bio"
  
--    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
- 
--    move-result v2
-+    move-result v4
- 
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioScreenLock:Z
-+    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioScreenLock:Z
- 
--    const-string v2, "settings_bio"
-+    const-string v4, "settings_bio"
- 
--    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
-+    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
- 
--    move-result v2
-+    move-result v4
- 
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioSettings:Z
-+    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioSettings:Z
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getArguments()Landroid/os/Bundle;
- 
--    move-result-object v2
-+    move-result-object v4
- 
--    const-string v4, "fromScreenLock"
-+    const-string v6, "fromScreenLock"
- 
--    if-eqz v2, :cond_15
-+    if-eqz v4, :cond_16
- 
-     const-string v9, ":settings:fragment_args_key"
- 
--    invoke-virtual {v2, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
-+    invoke-virtual {v4, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
- 
-     move-result-object v9
- 
--    invoke-virtual {v2, v4}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
-+    invoke-virtual {v4, v6}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
- 
-     move-result v10
- 
--    if-nez v10, :cond_14
-+    if-nez v10, :cond_15
- 
--    if-eqz v9, :cond_13
-+    if-eqz v9, :cond_14
- 
-     invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
- 
-     move-result v9
- 
 -    if-nez v9, :cond_13
-+    if-nez v9, :cond_14
++    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
 -    goto :goto_9
-+    goto :goto_a
++    move-result v4
  
 -    :cond_13
-+    :cond_14
-     const/4 v9, 0x0
+-    const/4 v9, 0x0
++    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioScreenLock:Z
  
 -    goto :goto_a
-+    goto :goto_b
++    const-string v4, "settings_bio"
  
 -    :cond_14
 -    :goto_9
-+    :cond_15
-+    :goto_a
-     move/from16 v9, v16
+-    move/from16 v9, v16
++    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
 -    :goto_a
-+    :goto_b
-     iput-boolean v9, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUseBioSession:Z
+-    iput-boolean v9, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUseBioSession:Z
++    move-result v4
  
-     const-string v9, "hierarchical_parent"
+-    const-string v9, "hierarchical_parent"
++    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromBioSettings:Z
  
 -    invoke-virtual {v2, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
--
++    invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getArguments()Landroid/os/Bundle;
+ 
 -    move-result-object v2
--
++    move-result-object v4
+ 
 -    iput-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mHierarchicalParent:Ljava/lang/String;
-+    invoke-virtual {v4, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
++    const-string v6, "fromScreenLock"
  
 -    :cond_15
 -    iget-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockTypePolicy:Lcom/samsung/android/settings/password/LockTypePolicy;
--
++    if-eqz v4, :cond_16
+ 
 -    iget-boolean v2, v2, Lcom/samsung/android/settings/password/LockTypePolicy;->mIsSecureFolderId:Z
--
++    const-string v9, ":settings:fragment_args_key"
+ 
 -    if-eqz v2, :cond_16
--
++    invoke-virtual {v4, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
+ 
 -    invoke-virtual {v0}, Lcom/android/settings/SettingsPreferenceFragment;->getIntent()Landroid/content/Intent;
--
++    move-result-object v9
+ 
 -    move-result-object v2
--
++    invoke-virtual {v4, v6}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
+ 
 -    invoke-virtual {v2}, Landroid/content/Intent;->getExtras()Landroid/os/Bundle;
--
++    move-result v10
+ 
 -    move-result-object v2
--
++    if-nez v10, :cond_15
+ 
 -    if-eqz v2, :cond_16
--
++    if-eqz v9, :cond_14
+ 
 -    invoke-virtual {v2, v4}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
--
++    invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
+ 
 -    move-result v2
-+    move-result-object v4
++    move-result v9
  
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUseBioSession:Z
-+    iput-object v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mHierarchicalParent:Ljava/lang/String;
++    if-nez v9, :cond_14
  
-     :cond_16
+-    :cond_16
 -    const-string v2, "isEnforcedPwdChanged"
--
--    const/4 v9, 0x0
--
++    goto :goto_a
+ 
++    :cond_14
+     const/4 v9, 0x0
+ 
 -    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
 -
 -    move-result v2
--
++    goto :goto_b
+ 
 -    if-nez v2, :cond_18
--
++    :cond_15
++    :goto_a
++    move/from16 v9, v16
+ 
 -    iget v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
--
++    :goto_b
++    iput-boolean v9, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUseBioSession:Z
+ 
 -    invoke-static {v3, v2}, Lcom/samsung/android/settings/knox/KnoxUtils;->isPwdSetupOrChangeRequested(Landroid/content/Context;I)Z
--
++    const-string v9, "hierarchical_parent"
+ 
 -    move-result v2
--
++    invoke-virtual {v4, v9}, Landroid/os/Bundle;->getString(Ljava/lang/String;)Ljava/lang/String;
+ 
 -    if-eqz v2, :cond_17
--
++    move-result-object v4
+ 
 -    goto :goto_b
--
++    iput-object v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mHierarchicalParent:Ljava/lang/String;
+ 
 -    :cond_17
 -    const/4 v2, 0x0
--
--    goto :goto_c
++    :cond_16
 +    iget-object v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockTypePolicy:Lcom/samsung/android/settings/password/LockTypePolicy;
+ 
+-    goto :goto_c
++    iget-boolean v4, v4, Lcom/samsung/android/settings/password/LockTypePolicy;->mIsSecureFolderId:Z
  
 -    :cond_18
 -    :goto_b
 -    move/from16 v2, v16
-+    iget-boolean v4, v4, Lcom/samsung/android/settings/password/LockTypePolicy;->mIsSecureFolderId:Z
++    if-eqz v4, :cond_17
  
 -    :goto_c
 -    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mIsEnforcedPwdChanged:Z
-+    if-eqz v4, :cond_17
- 
--    invoke-static {}, Lcom/samsung/android/knox/dar/ddar/DualDarManager;->isOnDeviceOwnerEnabled()Z
 +    invoke-virtual {v0}, Lcom/android/settings/SettingsPreferenceFragment;->getIntent()Landroid/content/Intent;
  
--    move-result v2
+-    invoke-static {}, Lcom/samsung/android/knox/dar/ddar/DualDarManager;->isOnDeviceOwnerEnabled()Z
 +    move-result-object v4
  
--    if-eqz v2, :cond_19
+-    move-result v2
 +    invoke-virtual {v4}, Landroid/content/Intent;->getExtras()Landroid/os/Bundle;
  
--    iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mIsEnforcedPwdChanged:Z
+-    if-eqz v2, :cond_19
 +    move-result-object v4
  
--    if-eqz v2, :cond_19
+-    iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mIsEnforcedPwdChanged:Z
 +    if-eqz v4, :cond_17
  
--    const-string v2, "isEnforcedPwdChangedForDualDarDo"
+-    if-eqz v2, :cond_19
 +    invoke-virtual {v4, v6}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
  
--    const/4 v9, 0x0
+-    const-string v2, "isEnforcedPwdChangedForDualDarDo"
 +    move-result v4
  
--    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+-    const/4 v9, 0x0
 +    iput-boolean v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUseBioSession:Z
  
--    move-result v2
+-    invoke-virtual {v5, v2, v9}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
 +    :cond_17
 +    const-string v4, "isEnforcedPwdChanged"
  
--    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mIsFromDualDarDo:Z
+-    move-result v2
 +    const/4 v8, 0x0
  
--    if-eqz v2, :cond_19
+-    iput-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mIsFromDualDarDo:Z
 +    invoke-virtual {v5, v4, v8}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
  
--    invoke-static {v3}, Lcom/samsung/android/settings/knox/KnoxUtils;->getDualDarDoInnerAuthUserId(Landroid/content/Context;)I
+-    if-eqz v2, :cond_19
 +    move-result v4
  
--    move-result v2
+-    invoke-static {v3}, Lcom/samsung/android/settings/knox/KnoxUtils;->getDualDarDoInnerAuthUserId(Landroid/content/Context;)I
 +    if-nez v4, :cond_19
  
--    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
+-    move-result v2
 +    iget v4, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
  
--    new-instance v4, Lcom/samsung/android/settings/password/LockTypePolicy;
+-    iput v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mUserId:I
 +    invoke-static {v3, v4}, Lcom/samsung/android/settings/knox/KnoxUtils;->isPwdSetupOrChangeRequested(Landroid/content/Context;I)Z
  
--    invoke-virtual {v0}, Lcom/android/settings/SettingsPreferenceFragment;->getIntent()Landroid/content/Intent;
+-    new-instance v4, Lcom/samsung/android/settings/password/LockTypePolicy;
 +    move-result v4
  
--    move-result-object v9
+-    invoke-virtual {v0}, Lcom/android/settings/SettingsPreferenceFragment;->getIntent()Landroid/content/Intent;
 +    if-eqz v4, :cond_18
-+
+ 
+-    move-result-object v9
 +    goto :goto_c
  
 -    invoke-direct {v4, v3, v9, v2}, Lcom/samsung/android/settings/password/LockTypePolicy;-><init>(Landroid/content/Context;Landroid/content/Intent;I)V
@@ -2238,12 +2243,7 @@ index 6ac7c6d..dd4d6ff 100644
  
      if-eqz v1, :cond_53
  
-@@ -9557,13 +9448,11 @@
- 
-     move-result v2
- 
--    if-eqz v2, :cond_59
-+    if-eqz v2, :cond_52_ddar
+@@ -9561,9 +9452,7 @@
  
      iget-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockTypePolicy:Lcom/samsung/android/settings/password/LockTypePolicy;
  
@@ -2254,7 +2254,7 @@ index 6ac7c6d..dd4d6ff 100644
  
      invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getContext()Landroid/content/Context;
  
-@@ -9573,30 +9462,30 @@
+@@ -9573,11 +9462,11 @@
  
      move-result v2
  
@@ -2262,112 +2262,42 @@ index 6ac7c6d..dd4d6ff 100644
 +    const/4 v9, 0x1
  
 -    if-ne v2, v4, :cond_59
-+    if-ne v2, v9, :cond_52_ddar
++    if-ne v2, v9, :cond_59
  
 -    const-string v3, "unlock_set_two_factor"
 +    const-string v5, "unlock_set_two_factor"
  
--    goto :goto_2c
-+    goto :goto_31_ddar
+     goto :goto_2c
  
--    :cond_59
-+    :cond_52_ddar
-     iget-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockPatternUtils:Lcom/android/internal/widget/LockPatternUtils;
- 
-     invoke-virtual {v2, v1}, Lcom/android/internal/widget/LockPatternUtils;->isLockScreenDisabled(I)Z
- 
-     move-result v2
- 
--    if-eqz v2, :cond_5a
-+    if-eqz v2, :cond_53_ddar
+@@ -9592,7 +9481,7 @@
  
      sget-object v1, Lcom/android/settings/password/ScreenLockType;->NONE:Lcom/android/settings/password/ScreenLockType;
  
 -    iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
 +    iget-object v5, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
  
--    goto :goto_2c
-+    goto :goto_31_ddar
+     goto :goto_2c
  
--    :cond_5a
-+    :cond_53_ddar
-     iget-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockPatternUtils:Lcom/android/internal/widget/LockPatternUtils;
+@@ -9609,15 +9498,15 @@
  
-     invoke-virtual {v2, v1}, Lcom/android/internal/widget/LockPatternUtils;->getKeyguardStoredPasswordQuality(I)I
-@@ -9607,27 +9496,27 @@
- 
-     move-result-object v1
- 
--    if-eqz v1, :cond_5b
-+    if-eqz v1, :cond_54_ddar
+     if-eqz v1, :cond_5b
  
 -    iget-object v3, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
 +    iget-object v5, v1, Lcom/android/settings/password/ScreenLockType;->preferenceKey:Ljava/lang/String;
  
--    goto :goto_2c
-+    goto :goto_31_ddar
+     goto :goto_2c
  
--    :cond_5b
+     :cond_5b
 -    const/4 v3, 0x0
-+    :cond_54_ddar
 +    const/4 v5, 0x0
  
--    :goto_2c
+     :goto_2c
 -    invoke-virtual {v0, v3}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
-+    :goto_31_ddar
 +    invoke-virtual {v0, v5}, Lcom/android/settings/core/InstrumentedPreferenceFragment;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;
  
      move-result-object v1
  
--    if-eqz v1, :cond_5c
-+    if-eqz v1, :cond_55
- 
-     invoke-virtual {v1}, Landroidx/preference/Preference;->isEnabled()Z
- 
-     move-result v2
- 
--    if-eqz v2, :cond_5c
-+    if-eqz v2, :cond_55
- 
-     invoke-virtual {v1}, Landroidx/preference/Preference;->getSummary()Ljava/lang/CharSequence;
- 
-@@ -9903,7 +9792,7 @@
- 
-     move-result v2
- 
--    if-eqz v2, :cond_68
-+    if-eqz v2, :cond_61
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -9915,7 +9804,7 @@
- 
-     move-result-object v2
- 
--    if-eqz v2, :cond_68
-+    if-eqz v2, :cond_61
- 
-     invoke-virtual {v2}, Lcom/samsung/android/bio/face/SemBioFaceManager;->getSecurityLevel()I
- 
-@@ -10062,7 +9951,7 @@
- 
-     move-result-object v2
- 
--    if-eqz v2, :cond_6d
-+    if-eqz v2, :cond_66
- 
-     invoke-virtual {v2}, Landroidx/preference/Preference;->getOrder()I
- 
-@@ -10208,7 +10097,7 @@
- 
-     move-result-object v2
- 
--    if-eqz v2, :cond_72
-+    if-eqz v2, :cond_6b_ddar
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -10218,17 +10107,17 @@
+@@ -10218,9 +10107,9 @@
  
      move-result-object v2
  
@@ -2377,97 +2307,8 @@ index 6ac7c6d..dd4d6ff 100644
 -    invoke-virtual {v2, v4}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
 +    invoke-virtual {v2, v9}, Landroid/app/ActionBar;->setDisplayHomeAsUpEnabled(Z)V
  
--    :cond_72
--    :goto_38
-+    :cond_6b_ddar
-+    :goto_3d
-     iget-object v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mLockTypePolicy:Lcom/samsung/android/settings/password/LockTypePolicy;
- 
-     iget-boolean v2, v2, Lcom/samsung/android/settings/password/LockTypePolicy;->mIsKnoxId:Z
- 
--    if-eqz v2, :cond_74
-+    if-eqz v2, :cond_6d
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -10236,7 +10125,7 @@
- 
-     instance-of v2, v2, Lcom/samsung/android/settings/biometrics/BiometricsChooseLockGeneric;
- 
--    if-nez v2, :cond_74
-+    if-nez v2, :cond_6d
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -10248,11 +10137,11 @@
- 
-     move-result v2
- 
--    if-eqz v2, :cond_73
-+    if-eqz v2, :cond_6c_ddar
- 
-     iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromPwdNotification:Z
- 
--    if-nez v2, :cond_73
-+    if-nez v2, :cond_6c_ddar
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -10262,9 +10151,9 @@
- 
-     invoke-static {v2, v3}, Lcom/samsung/android/settings/knox/KnoxUtils;->showPolicyDialog(Landroidx/fragment/app/FragmentActivity;Lcom/samsung/android/settings/knox/KnoxUtils$KnoxPasswordChangePolicy;)V
- 
--    goto :goto_39
-+    goto :goto_3e
- 
--    :cond_73
-+    :cond_6c_ddar
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-     move-result-object v2
-@@ -10275,11 +10164,11 @@
- 
-     move-result v2
- 
--    if-eqz v2, :cond_74
-+    if-eqz v2, :cond_6d
- 
-     iget-boolean v2, v0, Lcom/android/settings/password/ChooseLockGeneric$ChooseLockGenericFragment;->mFromPwdNotification:Z
- 
--    if-nez v2, :cond_74
-+    if-nez v2, :cond_6d
- 
-     invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;
- 
-@@ -10322,22 +10211,22 @@
- 
-     :pswitch_data_1
-     .packed-switch 0x0
-+        :pswitch_10
-         :pswitch_f
-         :pswitch_e
-         :pswitch_d
--        :pswitch_c
--        :pswitch_c
-+        :pswitch_d
-         :pswitch_6
-         :pswitch_6
--        :pswitch_b
-+        :pswitch_c
-         :pswitch_6
-+        :pswitch_b
-         :pswitch_a
-+        :pswitch_b
-         :pswitch_9
-+        :pswitch_6
-         :pswitch_a
-         :pswitch_8
--        :pswitch_6
--        :pswitch_9
--        :pswitch_6
-         :pswitch_7
-     .end packed-switch
- .end method
+     :cond_72
+     :goto_38
 diff --git a/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali b/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
 index d15205b..8cf3d5f 100644
 --- a/smali/com/android/settings/password/ChooseLockPassword$ChooseLockPasswordFragment.smali
