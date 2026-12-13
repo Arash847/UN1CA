@@ -96,11 +96,11 @@ jobs:
         run: ./scripts/extract_fw.sh
 
       - name: Build ROM
-        run: ./scripts/make_rom.sh
+        run: ./scripts/make_rom.sh --build-rom-zip
 
       - name: Upload ROM to Gofile
         run: |
-          ROM_FILE=$(find "$OUT_DIR" -maxdepth 3 -type f -name "*.zip" | head -n 1)
+          ROM_FILE=$(find "$OUT_DIR" -maxdepth 3 -type f -name "UN1CA_*.zip" | head -n 1)
           if [ -z "$ROM_FILE" ]; then
             echo "No output ZIP found in $OUT_DIR"
             find "$OUT_DIR" -maxdepth 3 -ls
