@@ -54148,15 +54148,6 @@ index 8d85f10a..e69b3ad2 100644
      if-eqz v3, :cond_1a
  
      const/high16 v20, 0x40000
-@@ -5911,7 +5889,7 @@
-     :catchall_1
-     move-exception v0
- 
--    goto :goto_13
-+    goto :goto_12
- 
-     :catchall_2
-     move-exception v0
 @@ -6499,10 +6477,59 @@
  
      if-eqz v0, :cond_3a
@@ -54166,7 +54157,7 @@ index 8d85f10a..e69b3ad2 100644
 +
 +    move-result-object v0
 +
-+    const-string/jumbo v2, "UserManagerService"
++    const-string/jumbo v7, "UserManagerService"
 +
 +    if-eqz v0, :cond_drk_null
 +
@@ -54189,9 +54180,9 @@ index 8d85f10a..e69b3ad2 100644
 +
 +    new-instance v14, Ljava/lang/StringBuilder;
 +
-+    const-string/jumbo v2, "check Device Root Key - Remote Exception : "
++    const-string/jumbo v7, "check Device Root Key - Remote Exception : "
 +
-+    invoke-direct {v14, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++    invoke-direct {v14, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 +
 +    invoke-virtual {v14, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
 +
@@ -54199,9 +54190,9 @@ index 8d85f10a..e69b3ad2 100644
 +
 +    move-result-object v0
 +
-+    const-string/jumbo v2, "UserManagerService"
++    const-string/jumbo v7, "UserManagerService"
 +
-+    invoke-static {v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v7, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
 +
 +    const/4 v0, 0x0
 +
@@ -54210,7 +54201,7 @@ index 8d85f10a..e69b3ad2 100644
 +    :cond_drk_null
 +    const-string/jumbo v0, "check Device Root Key - failed. cannot get DAR Service"
  
-+    invoke-static {v2, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {v7, v0}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
 +
 +    const/4 v0, 0x0
 +
@@ -54225,9 +54216,9 @@ index 8d85f10a..e69b3ad2 100644
 -    invoke-static {}, Lcom/android/server/knox/dar/SecureUtil;->generateRandomBytes()[B
 +    sget-object v14, Lcom/android/server/knox/dar/SecureUtil;->sSecureRandom:Ljava/security/SecureRandom;
 +
-+    const/16 v2, 0x8
++    const/16 v10, 0x8
 +
-+    invoke-virtual {v14, v2}, Ljava/security/SecureRandom;->generateSeed(I)[B
++    invoke-virtual {v14, v10}, Ljava/security/SecureRandom;->generateSeed(I)[B
  
      move-result-object v10
  
